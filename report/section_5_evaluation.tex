@@ -1,0 +1,276 @@
+% =====================================================================
+%  Section 5 -- Evaluation
+%  Barcelona Intelligent Travel Guide -- Text Mining course project
+%  Mendelu (Brno), course: Text Mining, instructor: F. Darena
+% =====================================================================
+%
+%  How to use this file:
+%  1. Standalone compile: upload to Overleaf, set as main document, Recompile.
+%  2. Merge into the team report: copy everything between \begin{document}
+%     and \end{document}; adjust the \section number; move \bibitem entries
+%     into the shared bibliography.
+%  3. Placeholders to fill before submission:
+%        - \cite{...} keys are stubs (RRF reference).
+%        - Cross-references to Sections 3/4 use [Data] / [Methods] tags.
+% =====================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+\title{Barcelona Intelligent Travel Guide \\[4pt] \large Section 5 --- Evaluation \\[2pt] \normalsize Text Mining course project, Mendelu}
+\author{[Author names]}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+We evaluate the \emph{retrieval} stage of the pipeline --- the component that
+selects which places are passed to the language model --- because retrieval
+quality upper-bounds the quality of the generated itinerary: the model can only
+recommend places that retrieval surfaces. We do not score the generated free
+text directly, as there is no single correct itinerary against which to compare.
+
+\subsection{Evaluation Methodology}
+\label{sec:eval:method}
+
+\subsubsection{Test set construction}
+
+We manually constructed a labelled test set of \textbf{21 queries} stored in
+\texttt{eval/queries.json}. Each entry contains the query text, its language,
+one or more thematic category tags, and a \emph{gold standard}: a hand-curated
+list of place names that a correct system should return near the top. Gold
+labels are split into \texttt{gold\_attractions} (matched against the POI
+collection) and \texttt{gold\_restaurants} (matched against the restaurant
+collection). The set contains 19 English and 2 Russian queries, with a mean of
+\textbf{5.0 gold places per query} (range 4--6).
+
+The queries were written to resemble realistic user requests and span diverse
+intents: landmark sightseeing, Gaud\'i architecture, family/beach, museums,
+nightlife, food (by cuisine and budget), shopping, viewpoints, and
+``hidden-gem'' requests for repeat visitors.
+
+\paragraph{Gold labels are drawn only from the indexed corpus.}
+A central methodological constraint is that every gold place must exist in our
+database. The metric measures whether the system retrieves the correct places
+\emph{from the available corpus}; a gold label that is not in the corpus can
+never be retrieved and would make every method score zero on that item. During
+labelling we used a helper script (\texttt{eval/find\_places.py}) to resolve the
+exact stored name of each intended place, since the corpus stores many
+landmarks under their Catalan names (e.g.\ the user-facing ``Barcelona
+Aquarium'' is stored as \emph{Aqu\`arium de Barcelona}, ``Palace of Catalan
+Music'' as \emph{Palau de la M\'usica Catalana}).
+
+\paragraph{Coverage decisions.}
+Three intended queries targeted themes absent from the Wikivoyage-derived corpus
+--- second-hand/vintage retail, naturist beaches, and neighbourhoods as
+first-class entities. Because no gold labels exist for them, these queries were
+reformulated to adjacent themes that the corpus does cover (food markets,
+flamenco/live-music venues, local tapas restaurants). We report this explicitly:
+the need to reformulate $3/21$ queries is itself a measurable signal of corpus
+coverage gaps (see Section~[Limitations]).
+
+\subsubsection{Metrics}
+
+For each query we retrieve the top $K=5$ results and compare them against the
+gold set $G$. We report three standard information-retrieval metrics, averaged
+over the relevant queries:
+
+\begin{itemize}
+  \item \textbf{Precision@5} --- the fraction of the 5 returned items that are
+        in $G$. Measures how ``clean'' the top of the ranking is.
+  \item \textbf{Recall@5} --- the fraction of $G$ that appears in the top 5.
+        Measures coverage of the relevant set.
+  \item \textbf{MRR} (Mean Reciprocal Rank) --- the mean of $1/r$, where $r$ is
+        the rank of the first relevant result. Rewards placing a relevant item
+        high in the ranking.
+\end{itemize}
+
+Name matching between retrieved and gold items is performed on a normalised
+form (lower-cased, diacritics stripped, apostrophes unified), so that
+transliterations and accent differences do not cause spurious mismatches. The
+evaluation is fully reproducible via \texttt{5\_evaluate.py}.
+
+% =====================================================================
+\subsection{Results}
+\label{sec:eval:results}
+
+Table~\ref{tab:attr} reports attraction (POI) retrieval over the 18 queries that
+carry attraction gold labels. Table~\ref{tab:rest} reports restaurant retrieval
+over the 6 queries that carry restaurant gold labels.
+
+\begin{table}[ht]
+\centering
+\caption{Attraction (POI) retrieval, top-5, $n=18$ queries.}
+\label{tab:attr}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.111 & 0.113 & 0.287 \\
+Dense           & 0.178 & 0.166 & 0.269 \\
+\textbf{Hybrid} & \textbf{0.211} & \textbf{0.204} & \textbf{0.363} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Restaurant retrieval, top-5, $n=6$ queries.}
+\label{tab:rest}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.000 & 0.000 & 0.000 \\
+Dense           & 0.133 & 0.133 & 0.167 \\
+\textbf{Hybrid} & 0.067 & 0.067 & 0.083 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hybrid retrieval is the strongest method for attractions.}
+On the POI task the hybrid (BM25 $+$ dense, fused with Reciprocal Rank Fusion
+\cite{rrf}) ranker dominates on all three metrics, improving P@5 by $+18.5\%$
+relative to the best single method (dense, $0.178 \rightarrow 0.211$) and MRR by
+$+26.5\%$ relative to BM25 ($0.287 \rightarrow 0.363$). This supports the core
+design hypothesis: lexical and semantic retrieval capture complementary signals,
+and their fusion recovers relevant items that either method alone misses.
+
+\paragraph{BM25 collapses on restaurant retrieval.}
+On the restaurant task BM25 scores zero across all metrics. The cause is
+diagnostic rather than incidental: restaurant queries contain location qualifiers
+such as ``\emph{place}'', ``\emph{city}'', ``\emph{center}'', and the corpus of
+5{,}784 restaurants contains many venues whose \emph{names} include these tokens
+(e.g.\ ``Pizza Marzano -- heron \emph{City}'', ``Grand \emph{Place} Bistrot'').
+BM25 ranks these literal name matches above the intended cuisine-specific
+restaurants, which only match the content tokens (``italian'', ``pizza''). This
+is a textbook weakness of purely lexical retrieval and motivates the dense and
+hybrid components.
+
+% =====================================================================
+\subsection{Ablation: Metadata Filtering}
+\label{sec:eval:ablation}
+
+The POI collection includes 118 hotels (\texttt{type=sleep}), which are
+legitimate entries for lodging queries but act as noise for sightseeing queries.
+We ran an ablation in which hotels are excluded from attraction retrieval via a
+metadata filter (\texttt{type} $\neq$ \texttt{sleep}); results are in
+Table~\ref{tab:ablation}.
+
+\begin{table}[ht]
+\centering
+\caption{Attraction retrieval with hotels excluded (ablation), top-5, $n=18$.}
+\label{tab:ablation}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.122 & 0.124 & 0.315 \\
+Dense           & 0.189 & 0.194 & 0.282 \\
+\textbf{Hybrid} & \textbf{0.211} & \textbf{0.204} & \textbf{0.363} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Excluding hotels improves both single-method rankers --- BM25 (P@5
+$0.111 \rightarrow 0.122$, MRR $0.287 \rightarrow 0.315$) and dense (P@5
+$0.178 \rightarrow 0.189$, R@5 $0.166 \rightarrow 0.194$) --- but leaves the
+hybrid scores unchanged. The interpretation is that hotels were already being
+pushed out of the hybrid top-5 by the rank-fusion step, so the explicit filter
+is beneficial for the weaker rankers but redundant once fusion is applied. In
+the deployed chatbot we nonetheless apply the filter, since it makes the
+single-method behaviour more robust at negligible cost.
+
+% =====================================================================
+\subsection{Qualitative Analysis}
+\label{sec:eval:qualitative}
+
+Aggregate scores hide a strongly bimodal per-query distribution. Inspecting
+per-query Precision@5 (dense, hotels excluded) reveals two regimes.
+
+\paragraph{Content-rich queries perform well.}
+Queries containing concrete, discriminative nouns are handled reliably:
+``Architecture and Gaud\'i buildings'' reaches P@5 $=0.8$, and the Russian
+shopping query \emph{``Шоппинг и рынки Барселоны''} reaches $0.6$. Critically,
+the Russian Gaud\'i query \emph{``Архитектура Гауди на один день''} also reaches
+P@5 $=0.8$ --- on par with its English counterpart --- providing direct evidence
+that the multilingual sentence-embedding model transfers across languages, while
+BM25 returns nothing for Russian queries because Russian tokens cannot match the
+English/Catalan document vocabulary.
+
+\paragraph{Vague queries degrade sharply.}
+Abstract or intent-only queries that lack discriminative content words score
+P@5 $=0.0$ --- e.g.\ ``It's my first time in Barcelona, where should I go?'',
+``\ldots already seen all the main attractions'', and ``Best rainy day
+activities''. With no strong content token to anchor on, the dense model latches
+onto the only shared term, ``Barcelona'', and returns generic entries whose
+names contain it (tour operators, listings) rather than specific landmarks. This
+is a genuine limitation of single-stage retrieval for under-specified queries
+and is a natural target for future work (query expansion or an intent
+classifier, cf.\ Section~[Methods]).
+
+% =====================================================================
+\subsection{Threats to Validity and Limitations}
+\label{sec:eval:limitations}
+
+\paragraph{Sparse, strict gold standard.}
+With 4--6 gold items out of 481 POI and a cut-off of $K=5$, a single
+non-gold item in the top-5 costs $0.2$ of precision. Absolute scores are
+therefore expected to be low and should be read comparatively (method vs.\
+method) rather than as absolute accuracy.
+
+\paragraph{Incomplete gold standard.}
+The gold sets are a \emph{minimum} of clearly-correct answers, not an exhaustive
+relevance judgement. In practice the system frequently returns
+relevant-but-unlabelled items --- for a clothing query it returned the genuine
+fashion retailers \emph{Desigual} and \emph{Custo Barcelona}, and for a
+viewpoint query it returned \emph{Mirablau}, a well-known panoramic bar --- all
+of which are scored as misses. Reported precision/recall therefore
+\emph{under-estimate} true retrieval quality.
+
+\paragraph{Small and imbalanced subsets.}
+The restaurant task rests on only 6 queries, and the cross-lingual evidence on
+only 2 Russian queries; both subsets are too small for statistical claims and
+should be read as indicative. Expanding the Russian subset is the most valuable
+next step for strengthening the bilingual evaluation.
+
+\paragraph{Corpus coverage gaps.}
+As noted in Section~\ref{sec:eval:method}, the Wikivoyage corpus does not cover
+vintage retail, naturist beaches, or neighbourhood-level entities, which forced
+the reformulation of three queries. This bounds the range of user intents the
+current system can serve and points to corpus enrichment as future work.
+
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{rrf}
+G.~V. Cormack, C.~L.~A. Clarke, and S.~B\"uttcher.
+Reciprocal Rank Fusion outperforms Condorcet and individual rank learning
+methods. In \emph{Proc. SIGIR}, 2009.
+
+\end{thebibliography}
+
+\end{document}

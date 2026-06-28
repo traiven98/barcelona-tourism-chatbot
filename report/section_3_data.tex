@@ -1,0 +1,255 @@
+% =====================================================================
+%  Section 3 -- Data
+%  Barcelona Intelligent Travel Guide -- Text Mining course project
+%  Mendelu (Brno), course: Text Mining, instructor: F. Darena
+% =====================================================================
+%
+%  How to use this file:
+%  ---------------------
+%  1. Standalone compile (recommended first):
+%     Upload to Overleaf as a new project, set this file as main
+%     document, click Recompile. You will see the section render
+%     with full formatting, tables and a figure placeholder.
+%
+%  2. Merge into the team's main report:
+%     Copy everything between \begin{document} and \end{document}
+%     into the team's main.tex at the appropriate location.
+%     Move the \bibitem entries into the team's bibliography.
+%     Adjust the \section number if needed.
+%
+%  3. Replace placeholders before submission:
+%        - \cite{...} keys point to stub bibitems at the bottom;
+%          replace the URLs/DOIs with the exact ones you used.
+%        - Figure 1 is a fbox placeholder; replace with
+%          \includegraphics{...} once the chart is rendered
+%          from dashboard.py.
+%        - Section cross-reference Section~[Methods] -- fill in
+%          once the Methods section is written.
+% =====================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    framesep=4pt,
+    xleftmargin=4pt,
+    backgroundcolor=\color{black!3}
+}
+
+\title{Barcelona Intelligent Travel Guide \\[4pt] \large Section 3 --- Data \\[2pt] \normalsize Text Mining course project, Mendelu}
+\author{[Author names]}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================================
+\section{Data}
+\label{sec:data}
+
+\subsection{Data Sources}
+\label{sec:data:sources}
+
+The system relies on three categories of textual data, each addressing a distinct functional role in the retrieval pipeline.
+
+\textbf{Restaurant catalogue.} We use the \emph{TripAdvisor Restaurants 31 Euro-Cities} dataset \cite{kaggle-tripadvisor}, which contains structured records for 125{,}527 restaurants across 31 European cities scraped from TripAdvisor listings. We filter the dataset to records with \texttt{City = "Barcelona"}, yielding 7{,}793 raw records. Each record provides the restaurant name, an ordinal city ranking, a 1--5 average rating, a list of cuisine tags, a categorical price band (\$, \$\$--\$\$\$, \$\$\$\$), and the number of reviews.
+
+\textbf{Tourist information corpus.} We use the English Wikivoyage XML dump (\texttt{enwikivoyage-latest-pages-articles.xml}, 498~MB uncompressed) \cite{wikivoyage-dumps}. Wikivoyage is a community-edited travel guide that, unlike Wikipedia, encodes points of interest (POI) using structured MediaWiki templates such as \texttt{\{\{see\}\}}, \texttt{\{\{do\}\}}, \texttt{\{\{eat\}\}}, \texttt{\{\{drink\}\}}, \texttt{\{\{buy\}\}} and \texttt{\{\{sleep\}\}}. Each template carries named parameters (\texttt{name}, \texttt{address}, \texttt{phone}, \texttt{hours}, \texttt{price}, \texttt{lat}, \texttt{long}, \texttt{content}), making it possible to extract attractions with rich structured metadata rather than free text alone.
+
+\textbf{Considered but excluded.} We initially considered the \emph{TripAdvisor Restaurant Reviews v2.0.0} dataset from Zenodo \cite{zenodo-reviews} as a source of textual signal for restaurant ranking. After inspection we discarded it for two reasons: (i)~only 13.8\,\% of a 2{,}000-record sample mentioned ``Barcelona'' in either title or body, indicating that the dump lacks a per-record city annotation and city-level filtering is not reliable from text alone; (ii)~the records contain no foreign key linking reviews to specific restaurants or POI in our other sources, which precludes their use for either content-based or quality-based ranking. We document this decision here for transparency, as the dataset is frequently cited in similar projects.
+
+% =====================================================================
+\subsection{Preprocessing and Data Quality Issues}
+\label{sec:data:preproc}
+
+\subsubsection{Restaurant cleanup}
+
+Inspection of the raw Barcelona-filtered restaurant table revealed several quality issues that required correction prior to indexing.
+
+\textit{Duplicate detection.} The raw extract contained 345 records sharing a name with another record (4.4\,\% of the 7{,}793 rows). We retained the first occurrence for each unique name, reducing the table to 7{,}448 records.
+
+\textit{Invalid ratings.} Three records carried a rating of $-1.0$, which is inconsistent with the documented 1--5 scale and consistent with a sentinel value used to denote missing data. These rows were removed.
+
+\textit{Cuisine encoding.} The \texttt{Cuisine Style} field was stored as a string-serialised Python list (e.g.\ \texttt{"['Italian', 'Mediterranean', 'Spanish']"}). Embedding such literals directly into the text representation introduces non-semantic noise (brackets and quotation marks) that distorts the resulting sentence-embedding vectors. We parsed the field with \texttt{ast.literal\_eval} and emitted a comma-separated string, recovering the underlying values as natural language.
+
+\textit{Price-band normalisation.} The original \texttt{Price Range} field contains the values \texttt{\$}, \texttt{\$\$~-~\$\$\$} and \texttt{\$\$\$\$}. While unambiguous to a human reader familiar with the convention, these symbols are out-of-distribution tokens for the multilingual sentence-transformer used downstream. We mapped them to natural-language labels (\texttt{budget}, \texttt{mid-range}, \texttt{expensive}) prior to embedding-text construction.
+
+\textit{Records with unknown cuisine.} After parsing, 1{,}661 records (22.3\,\%) had an empty cuisine list. We chose to remove these records rather than retain them with a placeholder. The rationale is task-aligned: the principal use case of the system is to surface restaurants in response to cuisine-conditioned user queries (e.g.\ ``Italian restaurant near the cathedral''), and a record without cuisine metadata cannot be retrieved by the dominant query pattern. We retained records with missing price band (33.4\,\% of the remainder), as the system can still surface them under non-price-conditioned queries.
+
+\textit{Redundant columns.} The \texttt{Ranking} column encodes the within-city ordinal rank of each restaurant on TripAdvisor. Since this signal is monotonic with the existing \texttt{Rating} field and adds no information at the per-restaurant level, we dropped it.
+
+\textit{Embedding-text reconstruction.} For each record we reconstructed a single English description field intended as input to the sentence-transformer:
+
+\begin{quote}
+\itshape ``Restaurant Uma in Barcelona. Cuisines: International, Mediterranean, Fusion, European, Spanish. Rating 5.0/5. Price: expensive. Based on 792 reviews.''
+\end{quote}
+
+This produces grammatically well-formed input that aligns with the model's training distribution. The final restaurant table contains \textbf{5{,}784 records} (Table~\ref{tab:pipeline}).
+
+\subsubsection{Wikivoyage extraction: identifying and correcting a parser defect}
+
+The Wikivoyage corpus required substantially more intervention. An initial extraction pipeline parsed the XML dump with \texttt{xml.etree.ElementTree.iterparse}, isolated articles whose title contained ``Barcelona'', split each article into sections using a regular expression matching MediaWiki section headers (\texttt{==\ldots==}), and stripped templates with the regular expression \verb|\{\{[^}]*\}\}|. The output was a JSON file of 130 text chunks tagged by section.
+
+Manual inspection of these chunks exposed two distinct defects.
+
+\paragraph{Defect 1 --- Multi-line templates are not handled by flat regex.}
+Wikivoyage encodes its core attraction data using structured templates that span multiple lines, for example:
+
+\begin{lstlisting}[language={}]
+{{see
+| name=Sagrada Familia
+| address=Carrer de Mallorca 401
+| phone=+34 935 132 060
+| hours=09:00-20:00
+| price=EUR 26
+| content=Gaudi's unfinished masterpiece basilica...
+}}
+\end{lstlisting}
+
+The pattern \verb|\{\{[^}]*\}\}| matches only template invocations whose body contains no closing-brace character. Because the body of a multi-line template such as \texttt{\{\{see\}\}} contains newlines but no \texttt{\}}, the regex fails to consume the template as a single unit; nested templates compound the issue. The practical result is that template field markers (e.g.\ \verb!| phone=...!, \verb!| hours=...!, \verb!| content=...!) survive into the output text. The retained text is no longer a coherent natural-language description and is unsuitable as input to either a sparse or a dense retriever.
+
+\paragraph{Defect 2 --- Substring matching on section names yields false positives.}
+The initial pipeline retained sections whose name contained one of \{``See'', ``Do'', ``Eat'', ``Drink'', ``Sleep'', ``Get around'', ``Buy'', ``Understand'', ``Go next''\} via a Python \texttt{in} substring test. Wikivoyage permits arbitrary text in section headers, including bracketed external links such as \texttt{==~[http://www.aena.es/csee/Satellite/\ldots~Girona--Costa Brava Airport]~==}. The substring \texttt{csee} contains the substring \texttt{see}, causing the URL itself to be retained as a section name and four chunks of airport-shuttle text to be misclassified.
+
+We addressed both defects as follows. The flat regex was replaced with the \texttt{mwparserfromhell} library \cite{mwparserfromhell}, which implements a proper recursive parser for MediaWiki markup, correctly handling multi-line and nested template invocations. The substring section test was replaced with an exact match against a curated whitelist of canonical Wikivoyage section names.
+
+The new extraction pipeline (\texttt{parse\_pois.py}) traverses each Barcelona-tagged article, enumerates all template invocations of type \texttt{see}, \texttt{do}, \texttt{eat}, \texttt{drink}, \texttt{buy}, \texttt{sleep}, or \texttt{listing} (the generic listing template, with its actual subtype recovered from its \texttt{type} field), and emits one structured record per template with fields \texttt{\{name, type, district, address, phone, hours, price, url, lat, long, content\}}. The \texttt{district} field is set to the source article title (e.g.\ \texttt{Barcelona/Eixample}), preserving the geographic hierarchy of the source.
+
+The pipeline processed 79{,}374 articles in the dump, of which 20 matched the Barcelona title pattern. Nine of these articles contained at least one POI template, contributing \textbf{514 raw POI} (Table~\ref{tab:pipeline}).
+
+\subsubsection{POI post-filtering}
+
+The structured POI extract still contained content unsuitable for the target task. Specifically, the generic \texttt{\{\{listing\}\}} template was used to encode 23 honorary or full consulates of foreign states (with names consisting solely of the country name and no descriptive content). Since the system is designed to generate tourist itineraries, consular records are categorically out of scope. We removed them by a name-list filter against a curated list of country names combined with a check for empty \texttt{content}. We retained other non-attraction \texttt{\{\{listing\}\}} records --- including transit passes (Barcelona Card, Hola Barcelona, Aerob\'us), tourist information offices, airport-facility records (left-luggage, parking, Wi-Fi), and language schools --- on the grounds that future query patterns may invoke them (e.g.\ ``I have a 6-hour layover at El Prat, where can I eat?''). After filtering, \textbf{491 POI} remain.
+
+We did not filter \texttt{\{\{sleep\}\}} records (hotels) despite their tangential relation to the daily-itinerary use case. The justification is two-fold: (i)~the system already accepts multi-day queries for which lodging recommendations are within scope; (ii)~retaining the records at index time and filtering at retrieval time by query intent is more flexible than discarding them at preprocessing time.
+
+The wider Wikivoyage prose corpus (sections such as ``Understand'', ``Get around'', ``Eat --- overview'') was also cleaned and retained as a separate, less-structured source of background text (120 chunks after removing four URL-as-section artefacts and ten residual-markup fragments). This corpus is used to provide the language model with contextual descriptions of districts and transport options, rather than as a primary source of retrievable POI.
+
+% =====================================================================
+\subsection{Final Dataset Statistics}
+\label{sec:data:stats}
+
+Table~\ref{tab:pipeline} summarises the record counts at each stage of the preprocessing pipeline.
+
+\begin{table}[ht]
+\centering
+\caption{Pipeline stages and record counts.}
+\label{tab:pipeline}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Stage} & \textbf{Restaurants} & \textbf{POI} \\
+\midrule
+Raw extract                          & 7{,}793           & ---             \\
+After deduplication by name          & 7{,}448           & ---             \\
+After invalid-rating removal         & 7{,}445           & ---             \\
+After unknown-cuisine removal        & \textbf{5{,}784}  & ---             \\
+\midrule
+Raw extract (Wikivoyage templates)   & ---               & 514             \\
+After embassy removal                & ---               & \textbf{491}    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:poitypes} shows the distribution of the 491 POI across Wikivoyage template types.
+
+\begin{table}[ht]
+\centering
+\caption{POI distribution by Wikivoyage template type.}
+\label{tab:poitypes}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Template} & \textbf{Count} & \textbf{Use case}                              \\
+\midrule
+\texttt{sleep}   & 118 & Accommodation                                              \\
+\texttt{eat}     & 115 & Restaurants and caf\'es                                    \\
+\texttt{see}     &  86 & Attractions and landmarks                                  \\
+\texttt{do}      &  51 & Activities and tours                                       \\
+\texttt{buy}     &  45 & Markets and shops                                          \\
+\texttt{listing} &  41 & Transit passes, info offices, infrastructure              \\
+\texttt{drink}   &  35 & Bars and nightlife                                         \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:coverage} reports the per-field coverage of the structured POI records. The high coverage of latitude/longitude (63.8\,\%) is a particularly favourable property for the retrieval system: it permits district-level geographic clustering of POI without recourse to external geocoding services, supporting the optional geographic-grouping component described in Section~[Methods].
+
+\begin{table}[ht]
+\centering
+\caption{POI metadata coverage (per field) across 491 records.}
+\label{tab:coverage}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Field}       & \textbf{Records with value} & \textbf{Coverage} \\
+\midrule
+\texttt{name}        & 491 & 100.0\,\%  \\
+\texttt{content}     & 375 & 76.5\,\%   \\
+\texttt{address}     & 348 & 70.8\,\%   \\
+\texttt{url}         & 311 & 63.2\,\%   \\
+\texttt{lat / long}  & 314 & 63.8\,\%   \\
+\texttt{phone}       & 256 & 52.1\,\%   \\
+\texttt{price}       & 140 & 28.4\,\%   \\
+\texttt{hours}       & 110 & 22.4\,\%   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- Figure placeholder ---
+% Replace the body of the figure block with \includegraphics{...}
+% once the bar chart is rendered (e.g.\ from dashboard.py).
+\begin{figure}[ht]
+\centering
+\fbox{\parbox{0.78\textwidth}{\centering \emph{Figure placeholder:} bar chart of POI counts per source article --- Ciutat Vella (129), Eixample (72), Barcelona overview (70), Gr\`acia (54), Sant Mart\'i (50), Sants-Montju\"ic (47), Vic (41), Inland Suburbs (34), El Prat Airport (17). \\[4pt] To be generated from \texttt{dashboard.py}.}}
+\caption{POI distribution by source article (district).}
+\label{fig:district-dist}
+\end{figure}
+
+The data preparation pipeline is fully reproducible from the original raw inputs through three scripts: \texttt{clean\_restaurants.py} (TripAdvisor restaurants), \texttt{parse\_pois.py} (Wikivoyage POI extraction), and \texttt{clean\_wikivoyage.py} (Wikivoyage prose corpus).
+
+% =====================================================================
+%  Bibliography
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{kaggle-tripadvisor}
+TripAdvisor Restaurants 31 Euro-Cities dataset, Kaggle.
+\url{https://www.kaggle.com/} \emph{[insert exact dataset URL and access date]}.
+
+\bibitem{wikivoyage-dumps}
+Wikimedia Foundation.
+English Wikivoyage XML dump (\texttt{enwikivoyage-latest-pages-articles.xml}).
+\url{https://dumps.wikimedia.org/enwikivoyage/} \emph{[insert dump date]}.
+
+\bibitem{zenodo-reviews}
+TripAdvisor Restaurant Reviews v2.0.0, Zenodo.
+\url{https://zenodo.org/} \emph{[insert exact record DOI]}.
+
+\bibitem{mwparserfromhell}
+B.~Kurtovic. \emph{mwparserfromhell}: a parser for MediaWiki wikicode, 2012--.
+\url{https://github.com/earwig/mwparserfromhell}.
+
+\end{thebibliography}
+
+\end{document}

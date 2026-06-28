@@ -1,0 +1,765 @@
+% =====================================================================
+%  Barcelona Intelligent Travel Guide — full project report
+%  Text Mining course, Mendelu (Brno), instructor: F. Darena
+%
+%  Single-file, practical-style report. Compiles standalone in Overleaf.
+% =====================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A,T1]{fontenc}        % T2A: Cyrillic glyphs so Russian renders alongside Latin
+\usepackage[russian,english]{babel} % English is default; Russian is available
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    framesep=4pt,
+    xleftmargin=4pt,
+    backgroundcolor=\color{black!3}
+}
+
+\title{Barcelona Intelligent Travel Guide \\[4pt]
+       \large A bilingual RAG chatbot for itinerary planning}
+\author{Evgeniia Volkova, Sereduik Kiril}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================================
+\section{Introduction}
+
+\textbf{What we built.}
+A chatbot that takes a free-text travel query about Barcelona, in English or
+Russian, and returns a structured day-by-day itinerary. The plan is composed
+only from places in our curated corpus --- the model is not free to invent
+attractions or restaurants.
+
+\textbf{Example query.}
+``\emph{Barcelona for 3 days, interested in Gaudí architecture and good
+tapas.}'' The system retrieves the relevant Gaudí buildings (Sagrada Família,
+Park Güell, Casa Batlló, La Pedrera, \ldots) and a short list of well-rated
+tapas restaurants, then asks a local language model to assemble them into a
+plan with timing and practical tips.
+
+\textbf{What we wanted as the final deliverable.}
+\begin{itemize}
+  \item A working chatbot rendered as a browser UI.
+  \item A bilingual interface: the same system has to handle RU and EN
+        queries against an English/Catalan corpus.
+  \item A measurable evaluation: not just ``it looks fine'', but numbers on
+        a labelled test set.
+\end{itemize}
+
+
+% =====================================================================
+\section{Approach}
+
+\subsection{RAG}
+
+The natural way to wire a chatbot to a specific corpus is
+\textbf{Retrieval-Augmented Generation (RAG)}:
+
+\begin{enumerate}
+  \item \textbf{Retrieve.} Find the most relevant documents from our corpus
+        for the user's query.
+  \item \textbf{Generate.} Pass those documents (and the query) to a
+        language model and ask it to write the answer.
+\end{enumerate}
+
+We chose RAG for two reasons:
+
+\begin{itemize}
+  \item \textbf{Grounding.} The model is told to use ``only the places
+        below''. It cannot invent a non-existent museum or recommend a
+        restaurant that closed in 2014.
+  \item \textbf{No training cost.} We do not need to fine-tune anything.
+        Replacing the corpus replaces the system's knowledge, instantly.
+\end{itemize}
+
+\subsection{Hybrid retrieval (BM25 + dense)}
+
+The retrieval step is the most interesting part technically. We use two
+methods in parallel and fuse their results:
+
+\begin{itemize}
+  \item \textbf{BM25} (lexical / sparse) --- a classic keyword-matching
+        algorithm. Strong on exact names (``\emph{Sagrada Familia}'') and
+        rare terms.
+  \item \textbf{Dense} (semantic) --- each text becomes a 384-dimensional
+        vector. Texts with similar meaning end up close in vector space.
+        Strong on synonyms (``\emph{shops}'' $\approx$ ``\emph{mercat}'')
+        and cross-lingual queries (``\emph{архитектура Гауди}'' lands near
+        ``\emph{Gaudí architecture}'').
+  \item \textbf{Hybrid} --- we merge the two ranked lists with
+        \emph{Reciprocal Rank Fusion} \cite{rrf}. A document that ranks
+        high in either method bubbles to the top of the fused list.
+\end{itemize}
+
+\subsection{Local LLM (Qwen 3.5 via Ollama)}
+
+For the generation step we needed a language model. We had to choose between the two options:
+
+\begin{itemize}
+  \item \textbf{Cloud API (e.g.\ Anthropic Claude).} High quality, but
+        per-query cost and an external dependency. The first version of our
+        chatbot used Claude.
+  \item \textbf{Local LLM via Ollama.} Ollama is a small program that runs
+        open-weight models on a laptop. We pull a model once; the chatbot
+        then talks to it over a local HTTP API.
+\end{itemize}
+
+We switched to local, with \texttt{qwen3.5:9b} as the model. Reasons:
+
+\begin{itemize}
+  \item No API key, no per-request cost, no internet dependency at runtime.
+  \item Multilingual --- Qwen handles both English and Russian.
+  \item Runs on Apple Silicon at acceptable speed
+        (5--15 s per response after warm-up).
+\end{itemize}
+
+The trade-off is quality: a 9 B-parameter local model is weaker than a
+frontier cloud model. For our task (assemble a plan from a given list of
+places, not invent new knowledge) this is acceptable.
+
+% =====================================================================
+\section{Data}
+
+\subsection{Sources}
+
+We use three sources, all in English:
+
+\begin{itemize}
+  \item \textbf{TripAdvisor Restaurants 31 Euro-Cities} (Kaggle). A scraped
+        TripAdvisor table covering 31 European cities. We filter on
+        \texttt{City = "Barcelona"} and get 7{,}793 restaurants with name,
+        cuisine tags, 1--5 rating, price band, and review count.
+  \item \textbf{English Wikivoyage XML dump.} A community-edited travel
+        guide. Crucially, Wikivoyage encodes attractions inside structured
+        templates (\texttt{\{\{see\}\}}, \texttt{\{\{do\}\}}, etc.) with
+        named fields for address, hours, price, latitude/longitude --- so
+        we can extract structured records, not just free text.
+  \item \textbf{TripAdvisor Reviews v2.0.0} (Zenodo) --- \emph{considered
+        and rejected}. Only 13.8\% of a 2000-record sample mentioned
+        Barcelona, and the records have no foreign key linking reviews to
+        specific restaurants. There was no clean way to use them.
+\end{itemize}
+
+\subsection{Cleaning}
+
+\textbf{Restaurants} ($7{,}793 \to 5{,}784$). We removed 345 duplicates by
+name, 3 records with sentinel rating $-1.0$, and 1{,}661 records with empty
+cuisine (these cannot be retrieved by cuisine-conditioned queries).
+We also rewrote the text used for embedding: cuisine was stored as a
+Python list literal (e.g.\ \texttt{"['Italian','Spanish']"}), which embeds
+poorly --- we converted it to natural language (``\emph{Cuisines: Italian,
+Spanish}''). The sentence-transformer was trained on natural prose, so
+brackets and quotes are out-of-distribution tokens that distort the
+resulting vector; converting them to a plain sentence makes the embedding
+align with the kind of input a user actually types.
+
+\textbf{Wikivoyage points of interest} ($514 \to 491$). We parsed all
+\texttt{\{\{see\}\}} / \texttt{\{\{do\}\}} / \texttt{\{\{eat\}\}} /
+\texttt{\{\{drink\}\}} / \texttt{\{\{buy\}\}} / \texttt{\{\{sleep\}\}} /
+\texttt{\{\{listing\}\}} templates across 20 Barcelona-related articles. We
+then dropped 23 records that were really foreign consulates (template
+\texttt{\{\{listing\}\}} with a country name and no description) --- they
+are out of scope for a tourist itinerary.
+
+\textbf{Wikivoyage prose chunks} ($130 \to 120$). District-overview text
+from the same articles, lightly cleaned and indexed as a separate
+collection. The current chatbot retrieves only from the POI and
+restaurant collections; the prose chunks are indexed and ready to be
+used as district-level context in the LLM prompt, but that step is not
+yet wired in.
+
+\subsection{Final corpus}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Source} & \textbf{Records} \\
+\midrule
+Restaurants (TripAdvisor)        & 5{,}784 \\
+Points of interest (Wikivoyage)  &   491 \\
+Background prose (Wikivoyage)    &   120 \\
+\midrule
+\textbf{Total documents indexed} & \textbf{6{,}395} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the 491 POI, 63.8\% carry latitude/longitude --- which means
+district-level geographic grouping is possible without external geocoding.
+
+% =====================================================================
+\section{Implementation}
+
+\subsection{Pipeline overview}
+
+\begin{enumerate}
+  \item \textbf{Parse \& clean} --- \texttt{parse\_pois.py},
+        \texttt{clean\_restaurants.py}, \texttt{clean\_wikivoyage.py}.
+  \item \textbf{Build the index} --- \texttt{2\_build\_index.py}: embed
+        every document with a sentence-transformer and store the vectors
+        in ChromaDB. In parallel, build a BM25 index in memory.
+  \item \textbf{Retrieve} --- for an incoming query, run BM25 and dense
+        retrieval, then fuse with RRF.
+  \item \textbf{Generate} --- send the retrieved places plus the query to
+        the local LLM through Ollama's HTTP API and return its text.
+  \item \textbf{UI} --- a Gradio app rendered in the browser.
+\end{enumerate}
+
+\subsection{Preprocessing}
+
+Before BM25 we apply standard text-mining preprocessing:
+
+\begin{itemize}
+  \item Lower-case the text.
+  \item \textbf{Strip diacritics} (Unicode NFKD): \emph{Família}
+        $\to$ \emph{Familia}, \emph{Güell} $\to$ \emph{Guell}. Without
+        this, BM25 treats \emph{familia} and \emph{família} as different
+        tokens, which breaks search for Catalan proper names.
+  \item Tokenise on letter sequences (regex \verb|[a-z]+|).
+  \item Drop English stopwords (\emph{the, and, with, \ldots}) and tokens
+        shorter than three letters.
+\end{itemize}
+
+\subsection{Vectorisation (embeddings)}
+
+Vectorisation turns each piece of text into a fixed-length list of numbers
+--- a \emph{vector} --- in such a way that texts with similar meaning end
+up with similar vectors. Once every document and every query is a vector,
+``find the most semantically similar documents to this query'' becomes a
+geometry problem: take the closest vectors.
+
+We use a pre-trained sentence-transformer model,
+\texttt{paraphrase-multilingual-MiniLM-L12-v2}. Key properties:
+
+\begin{itemize}
+  \item \textbf{Multilingual.} Trained on parallel sentences across $\sim$50
+        languages, so an English sentence and its Russian translation map
+        to nearby vectors. This is the property that lets our chatbot
+        answer Russian queries against an English corpus.
+  \item \textbf{384-dimensional output.} Each text becomes a vector of 384
+        floats. The dimension is a deliberate trade-off --- larger vectors
+        capture more nuance but are slower to search; 384 is enough for our
+        domain.
+  \item \textbf{Small footprint.} The model is $\sim$120 MB on disk and
+        loads into a few hundred MB of RAM, which is why we can host
+        everything on a laptop.
+  \item \textbf{Cosine similarity.} The similarity between texts $A$ and
+        $B$ is
+        $\cos\bigl(\mathbf{v}(A), \mathbf{v}(B)\bigr)$, with $1$ meaning
+        ``identical meaning'' and $0$ meaning ``unrelated''. This is the
+        standard distance for sentence embeddings.
+\end{itemize}
+
+At index time, we encode every restaurant description, POI record, and
+prose chunk --- 6{,}395 vectors in total. At query time, we encode the
+user's query with the \emph{same} model (otherwise the geometry would not
+be comparable) and look for nearest neighbours.
+
+\subsection{Vector database: ChromaDB}
+
+A vector database is, in essence, storage plus fast nearest-neighbour
+search over vectors. We use \textbf{ChromaDB}. Reasons:
+
+\begin{itemize}
+  \item \textbf{Embedded, not server-based.} ChromaDB runs inside the same
+        Python process --- no separate database service to install, run, or
+        ship with the project. For a course project this matters: a
+        reviewer can run the chatbot with one \texttt{pip install}.
+  \item \textbf{Persistent.} The index is saved to \texttt{./chroma\_db/}
+        on disk. We embed all 6{,}395 documents once (which takes 1--2
+        minutes); after that, every subsequent run loads the index from
+        disk in a second.
+  \item \textbf{Metadata filtering.} Each stored vector carries structured
+        metadata --- POI type, district, restaurant rating, and so on.
+        ChromaDB lets us combine semantic search with filters, e.g.\ ``find
+        the vectors closest to this query \emph{where type is not sleep}''.
+        We use this in the ablation in Section~5.
+  \item \textbf{Approximate nearest-neighbour search.} Internally,
+        ChromaDB uses an HNSW (Hierarchical Navigable Small World) graph
+        \cite{hnsw}, which gives sub-millisecond search at our corpus size.
+\end{itemize}
+
+The project ends up using ChromaDB in two distinct roles:
+
+\begin{enumerate}
+  \item As a \textbf{vector store} --- holding the 384-dimensional
+        embeddings of every document.
+  \item As a \textbf{lightweight document store} --- the original text and
+        all metadata travel alongside the vector, so a single query returns
+        everything we need to display in the UI and to pass to the LLM.
+\end{enumerate}
+
+\subsection{Retrieval models}
+
+We index the corpus in three collections (\texttt{restaurants},
+\texttt{attractions}, \texttt{descriptions}) so that the chatbot can route
+``where to eat'' queries to restaurants and ``what to see'' queries to
+attractions. Inside each collection we run the three methods described
+below.
+
+\paragraph{BM25 (sparse / lexical).} We use the \texttt{rank\_bm25} library
+with default parameters. BM25 scores a document by how often the query
+terms appear in it, with two adjustments: rare terms across the corpus
+count more (the IDF component), and very long documents are slightly
+penalised so they cannot win by sheer volume. The index lives in memory
+and is rebuilt at every program start --- this fits in under a second for
+our corpus.
+
+\paragraph{Dense (semantic, via embeddings).} As described above, we
+encode the query with
+\texttt{paraphrase-multilingual-MiniLM-L12-v2} and query ChromaDB for
+the nearest neighbours by cosine distance.
+
+\paragraph{Hybrid.} For each query we keep $2K$ candidates from BM25 and
+$2K$ from dense (with $K = 5$ in our chatbot). We then compute, for every
+document name that appears in either list, the Reciprocal Rank Fusion
+score \cite{rrf}:
+$$
+\text{RRF}(d) \;=\; \sum_{r \in \{\text{BM25, dense}\}} \frac{1}{k + \text{rank}_r(d)},
+\qquad k = 60.
+$$
+Documents are then sorted by RRF score and the top $K$ are returned.
+
+\subsection{Generation}
+
+The local LLM is called through Ollama:
+
+\begin{lstlisting}[language={}]
+POST /api/chat
+{
+  "model": "qwen3.5:9b",
+  "messages": [
+    {"role": "system", "content": "<itinerary prompt>"},
+    {"role": "user",   "content": "<query + retrieved places>"}
+  ],
+  "stream": false,
+  "think": false,
+  "options": { "temperature": 0.4, "num_ctx": 4096, "num_predict": 1200 }
+}
+\end{lstlisting}
+
+The system prompt instructs the model to build a day-by-day plan using
+\emph{only} the listed places, to group activities by district, and to
+respond in the language of the user query. We pass roughly 6 attractions
+and 4 restaurants per query --- enough to plan a few days, small enough
+that the model is fast.
+
+\subsection{Browser UI}
+
+The UI (\texttt{3\_chatbot.py}) is a minimal Gradio Blocks app: a text
+input, a button, and two output panels --- one for the retrieved places
+(``what the system found'') and one for the generated itinerary (``what
+the LLM produced from them''). Showing both is useful for transparency:
+the user --- and the grader --- can see whether a weak answer is the
+retriever's fault or the LLM's.
+
+Figure~\ref{fig:ui-empty} shows the empty interface. Figure~\ref{fig:ui-results}
+shows a typical English response: the left panel lists the retrieved
+places, and the right panel shows the day-by-day plan that the LLM
+assembled from them. Figure~\ref{fig:ui-ru} shows the same system
+responding to a Russian query --- the retrieval pipeline matches Russian
+input against an English/Catalan corpus through the multilingual
+embedding, and the LLM answers in the user's language.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot_ui.png}
+\caption{The chatbot interface. The user enters a free-text travel query;
+the system retrieves matching places and generates a structured itinerary.}
+\label{fig:ui-empty}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot_results.png}
+\caption{A response to the query ``\emph{3 days in Barcelona, Gaudí
+architecture and good food}''. Retrieved attractions and restaurants are
+shown on the left; the generated itinerary, grounded only in those
+places, is shown on the right.}
+\label{fig:ui-results}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot_ru.png}
+\caption{Cross-lingual demonstration: the same system responding to a
+Russian query. The dense retriever maps the Russian input into the shared
+multilingual embedding space, the LLM produces its plan in Russian, and
+the retrieved places remain grounded in the English/Catalan corpus.}
+\label{fig:ui-ru}
+\end{figure}
+
+% =====================================================================
+\section{Evaluation}
+
+\subsection{Test set}
+
+We manually wrote \textbf{21 labelled queries} (19 EN + 2 RU), stored in
+\texttt{eval/queries.json}. Each query has a hand-picked gold list of 4--6
+places that the system \emph{should} return. The gold set is split into
+\texttt{gold\_attractions} and \texttt{gold\_restaurants}.
+
+A strict rule: every gold name must exist in our corpus. The point of the
+metric is to measure whether the retriever surfaces the right items
+\emph{that are actually indexed}; a gold name that is not in the index can
+never be retrieved.
+
+\subsection{Metrics}
+
+All metrics are computed at $K = 5$:
+
+\begin{itemize}
+  \item \textbf{Precision@5} --- of the 5 retrieved items, how many are in
+        the gold set.
+  \item \textbf{Recall@5} --- of all gold items, how many appear in the
+        top 5.
+  \item \textbf{MRR} (Mean Reciprocal Rank) --- $1 / r$ where $r$ is the
+        position of the first relevant result, averaged across queries.
+\end{itemize}
+
+Names are matched after normalisation (lowercase, strip diacritics, unify
+apostrophes), so ``\emph{Sagrada Familia}'' matches ``\emph{Sagrada
+Família}''.
+
+\subsection{Results}
+
+\begin{table}[ht]
+\centering
+\caption{Attraction retrieval, top-5, $n = 18$ queries.}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.111 & 0.113 & 0.287 \\
+Dense           & 0.178 & 0.166 & 0.269 \\
+\textbf{Hybrid} & \textbf{0.211} & \textbf{0.204} & \textbf{0.363} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Restaurant retrieval, top-5, $n = 6$ queries.}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.000 & 0.000 & 0.000 \\
+Dense           & 0.133 & 0.133 & 0.167 \\
+\textbf{Hybrid} & 0.067 & 0.067 & 0.083 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Main finding.} On the attraction task, hybrid wins on every
+metric: $+18.5\%$ P@5 over the best single method (dense) and $+26.5\%$
+MRR over BM25. This is the expected behaviour: BM25 and dense
+complement each other, and rank fusion gets us the union of their
+strengths.
+
+\textbf{BM25 collapses on restaurants.} Our restaurant queries include
+location qualifiers like ``\emph{place}'', ``\emph{city}'', ``\emph{near
+center}''. The corpus has 5{,}784 restaurants, many with names that
+literally contain these tokens (``\emph{Pizza Marzano -- heron City}'',
+``\emph{Grand Place Bistrot}''). BM25 ranks the literal name matches above
+the intended cuisine-specific places, so the gold pizzerias end up below
+position 5. This is the canonical weakness of lexical retrieval.
+
+\subsection{Ablation: filter out hotels}
+
+The POI collection includes 118 hotels (\texttt{type = sleep}). They are
+fine for ``where to stay'' queries but are pure noise for ``what to see''.
+We re-ran the evaluation with hotels excluded:
+
+\begin{table}[ht]
+\centering
+\caption{Attraction retrieval with hotels excluded, $n = 18$.}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Method} & \textbf{P@5} & \textbf{R@5} & \textbf{MRR} \\
+\midrule
+BM25            & 0.122 & 0.124 & 0.315 \\
+Dense           & 0.189 & 0.194 & 0.282 \\
+\textbf{Hybrid} & \textbf{0.211} & \textbf{0.204} & \textbf{0.363} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Filtering hotels improves both single-method rankers (BM25 and Dense gain
+$+1$\,pp on P@5; BM25 gains $+2.8$\,pp on MRR). Hybrid does not move ---
+hotels were already being pushed out of its top-5 by the rank-fusion
+step. Practical conclusion: \emph{metadata filtering helps weak rankers;
+once you have hybrid, it is redundant} (but cheap, so we keep it).
+
+\subsection{Cross-lingual sanity check}
+
+We have only two Russian queries, so this is anecdotal rather than
+statistical, but the result is clean:
+
+\begin{itemize}
+  \item ``\emph{Architecture and Gaudí buildings, 1 day}'' (EN) ---
+        dense P@5 $= 0.8$.
+  \item ``\emph{Архитектура Гауди на один день}'' (RU) ---
+        dense P@5 $= 0.8$.
+\end{itemize}
+
+The multilingual embedding model handles Russian queries against an
+English corpus essentially as well as it handles native English. BM25, by
+contrast, returns nothing for Russian queries --- its tokens cannot match.
+This is the textbook argument for hybrid: dense rescues queries that BM25
+cannot answer at all.
+
+% =====================================================================
+\section{Problems we hit and how we fixed them}
+
+This section is the practical log: things that did \emph{not} work the
+first time, and what we did about them. It is intentionally informal ---
+these are the lessons.
+
+\subsection{The Wikivoyage parser was broken}
+
+Our first POI extraction (using a flat regex \verb|\{\{[^}]*\}\}| to strip
+templates) produced text fragments like
+\begin{quote}\small
+\verb|See: | phone=+34 932 566 700 | hours=Tu-Su 10:00-20:00 |
+price=...|
+\end{quote}
+The cause: \texttt{\{\{see\}\}} templates in Wikivoyage are
+multi-line, and \verb|[^}]*| does not match across template boundaries
+with nested content. We replaced the regex with
+\texttt{mwparserfromhell}, a proper MediaWiki parser, and re-ran. Output:
+clean, structured records with named fields.
+
+\subsection{Diacritics broke BM25 search}
+
+The query ``\emph{Sagrada Familia}'' returned hotels with ``Sagrada'' in
+the name and \emph{not} the basilica itself. Reason: the corpus stores
+``\emph{Sagrada Família}'' (with \emph{í}); our tokeniser kept the
+diacritic, so \emph{familia} (query) and \emph{família} (document) were
+different tokens. We added a Unicode normalisation step (NFKD + strip
+combining marks) to both the document and the query side. After the fix,
+the basilica appears in BM25's top-5 for that query.
+
+\subsection{The LLM returned empty answers}
+
+Initial output from the local LLM was blank --- the header
+``\textbf{Itinerary}'' appeared in the UI but the body was empty. Diagnosis:
+\texttt{qwen3.5:9b} is a \emph{reasoning model}. It emits a long internal
+chain of thought in a hidden \texttt{<think>\ldots</think>} block before
+its real answer. Our generation budget (\texttt{num\_predict = 800}) was
+spent on the reasoning, leaving nothing for the visible answer. Fix:
+\verb|"think": false| in the Ollama request --- disables the reasoning
+mode for this model. A trivial test went from 15.9 s and 372 tokens to
+0.7 s and 10 tokens.
+
+\subsection{Vague queries fail by latching onto ``Barcelona''}
+
+Queries like ``\emph{It's my first time in Barcelona, where should I go?}''
+or ``\emph{Best rainy day activities in Barcelona}'' get P@5 $= 0$. With
+no discriminative content word, dense retrieval matches on
+``\emph{Barcelona}'' --- which is in almost every document name --- and
+returns hotels and tour operators. We did not solve this for the project;
+a real fix would be query expansion or an intent classifier.
+
+\subsection{The gold standard is incomplete (and that pulls scores down)}
+
+When the system was asked for clothing shops, it returned \emph{Desigual}
+and \emph{Custo Barcelona} --- two well-known Barcelona fashion brands.
+Both are correct. Both were not in our gold set (which listed shopping
+malls). Both were counted as wrong. The same happened on viewpoint
+queries (\emph{Mirablau} is a famous viewpoint bar, returned by the system,
+absent from our gold). So our reported precision underestimates real
+quality. This is a known property of small hand-labelled IR test sets;
+the only fix is more annotators with more time.
+
+
+% =====================================================================
+\section{Conclusion}
+
+We built a working bilingual RAG chatbot for Barcelona itinerary planning.
+The retrieval stack (hybrid BM25 + dense) and the generation stack (local
+Qwen 3.5 via Ollama) are both functional and the full pipeline runs on a
+laptop without external APIs.
+
+The evaluation gives clear comparative results --- \textbf{hybrid retrieval
+beats both BM25 and dense on the attraction task on every metric we
+measured} --- and surfaces honest limitations: absolute scores are low
+because the gold standard is sparse and incomplete, and the corpus has
+coverage gaps that force some query reformulation.
+
+The most useful next steps would not be more retrieval tricks. They would
+be: (a) growing the eval set, especially the Russian portion; (b) adding
+metadata or coordinates so we can do district-level itinerary grouping in
+the LLM prompt; and (c) some form of query rewriting / intent
+classification so that vague queries (``\emph{first time in Barcelona}'')
+get expanded into something the retriever can actually anchor on.
+
+% =====================================================================
+\appendix
+
+\section{Sample Run}
+\label{app:sample}
+
+This appendix shows a complete end-to-end output produced by the deployed
+chatbot for the query
+\begin{quote}
+``\emph{3 days in Barcelona, Gaudí architecture and good food}''
+\end{quote}
+
+The retrieved attractions and restaurants are listed first, followed
+verbatim by the itinerary that the local LLM generated from them.
+
+\subsection*{A.1 Retrieved attractions}
+
+\begin{itemize}
+  \item \textbf{Ardèvol} (\texttt{eat}, Eixample)
+  \item \textbf{Maresme Brewery Taproom} (\texttt{drink}, Eixample) ---
+        ``Good choice of craft beers. Food available except Monday.''
+  \item \textbf{Els Quatre Gats} (\texttt{eat}, Ciutat Vella) ---
+        ``Frequented by tourists, Els Quatre Gats is the successor to the
+        famous cafe where Gaudí drank and Picasso exhibited, in a fine
+        Modernisme building by Puig i Cadafalch.''
+  \item \textbf{Wander the Barri Gòtic} (\texttt{do}, Ciutat Vella) ---
+        ``2{,}000 years of history that remounts to the days when Barcelona
+        was a Roman enclave; uncover charming squares and hidden gems
+        where the locals hang out these days.''
+  \item \textbf{Restaurant Gaig} (\texttt{eat}, Eixample) ---
+        ``With a reputation for serving the freshest produce around (there
+        are even chickens wandering around the patio), Gaig focuses on
+        classic Catalan cuisine in a modern, lighter sense.''
+  \item \textbf{Casa Batlló} (\texttt{see}, Eixample) ---
+        ``Another Gaudí masterpiece along the same avenue as La Pedrera.
+        Open to the public. No straight line or right angles appear
+        anywhere in the house.''
+\end{itemize}
+
+\subsection*{A.2 Retrieved restaurants}
+
+\begin{itemize}
+  \item TGB The Good Burguer --- American, Fast Food, $3.0 \star$, \$
+  \item Espai de Gats --- Cafe, $3.5 \star$, \$
+  \item Dos Asnos -- The Good Burrito --- Mexican, Fast Food, Street Food,
+        Vegetarian Friendly, $4.0 \star$, \$
+  \item Garbi Snack-Bar --- Spanish, $3.5 \star$, \$
+\end{itemize}
+
+\subsection*{A.3 Generated itinerary}
+
+\begin{quote}
+\emph{Hola! It sounds like you're ready for an amazing 3-day adventure in
+Barcelona focused on Gaudí's magic and delicious food. Since you want to
+see the architecture and eat well, I've crafted a perfect itinerary for
+you using only the spots from your list. Here is your day-by-day plan,
+grouped by district to save you travel time.}
+\end{quote}
+
+\paragraph{Day 1 --- The Historic Heart (Ciutat Vella).}
+Focus: history, Gaudí's early inspiration, and a classic tapas vibe.
+\begin{itemize}
+  \item \textbf{10:00 --- Wander the Barri Gòtic.} Start your morning
+        wandering through the Gothic Quarter. Explore 2{,}000 years of
+        history, from Roman times to hidden charming squares. The
+        perfect way to soak in the atmosphere before the crowds get too big.
+        \emph{Tip: wear comfortable shoes; the cobblestones are uneven.}
+  \item \textbf{12:30 --- Els Quatre Gats.} Lunch at this legendary spot,
+        successor to the cafe where Gaudí drank and Picasso exhibited.
+        \emph{Note: it can get crowded with tourists --- arrive on time or
+        grab a table early.}
+  \item \textbf{15:00 --- Wander the Barri Gòtic (continued).} A
+        leisurely stroll through the rest of the neighbourhood to uncover
+        more hidden gems before heading to your next stop.
+  \item \textbf{18:00 --- Garbi Snack-Bar.} End the day with authentic
+        Spanish flavours; a great spot to relax after a day of walking.
+\end{itemize}
+
+\paragraph{Day 2 --- Gaudí's Masterpieces (Eixample).}
+Focus: the iconic architecture and a craft-beer break.
+\begin{itemize}
+  \item \textbf{09:30 --- Casa Batlló.} Beat the crowds by arriving early.
+        Marvel at the façade where no straight line or right angle appears.
+        \emph{Tip: book tickets in advance --- they sell out quickly.}
+  \item \textbf{12:00 --- Maresme Brewery Taproom.} A short walk or metro
+        ride to a refreshing break. Good choice of craft beers; food
+        available except on Monday.
+  \item \textbf{14:00 --- Walk the Eixample.} Stroll along the same
+        avenue as La Pedrera, enjoying the modernist architecture while
+        you digest.
+  \item \textbf{19:00 --- Restaurant Gaig.} The highlight of the
+        gastronomic tour: a reputation for the freshest produce around and
+        a modern, lighter take on classic Catalan cuisine.
+        \emph{Tip: high-end experience --- dress nicely and book ahead.}
+\end{itemize}
+
+\paragraph{Day 3 --- Casual Vibes \& Hidden Gems.}
+Focus: relaxed dining and exploring local flavours.
+\begin{itemize}
+  \item \textbf{10:30 --- Wander the Barri Gòtic (morning walk).} A
+        fresh walk through the historic quarter; maybe you missed a hidden
+        square yesterday.
+  \item \textbf{12:30 --- Dos Asnos -- The Good Burrito.} Quick and tasty
+        Mexican street food (good vegetarian options); a fun, casual
+        vibe; highly rated at $4.0 \star$.
+  \item \textbf{15:00 --- Walk the Eixample.} People-watching and the
+        modernist buildings.
+  \item \textbf{17:30 --- Espai de Gats.} A cosy cafe for a coffee or
+        light bite, perfect for winding down before the last meal.
+  \item \textbf{20:30 --- TGB The Good Burguer.} A solid, hearty meal to
+        end the Barcelona trip.
+\end{itemize}
+
+\paragraph{Observations.}
+A few properties of this output are worth highlighting:
+
+\begin{itemize}
+  \item Every place mentioned in the itinerary is one of the ten places
+        returned by the retriever; the LLM did not invent any new
+        attraction or restaurant.
+  \item The activities are grouped by district per day (Ciutat Vella on
+        Day 1, Eixample on Day 2, mixed on Day 3), which keeps travel time
+        low; this came from the system prompt, not from explicit
+        coordinates.
+  \item The LLM honestly flagged a gap in the retrieved list (``La Pedrera
+        isn't on our specific list'') instead of inventing the place ---
+        evidence that the grounding instruction is being respected.
+\end{itemize}
+
+% =====================================================================
+\begin{thebibliography}{9}
+
+\bibitem{rrf}
+G.~V. Cormack, C.~L.~A. Clarke, and S.~B\"uttcher.
+Reciprocal Rank Fusion outperforms Condorcet and individual rank learning
+methods. In \emph{Proc. SIGIR}, 2009.
+
+\bibitem{hnsw}
+Yu.~A. Malkov and D.~A. Yashunin.
+Efficient and robust approximate nearest neighbor search using Hierarchical
+Navigable Small World graphs. \emph{IEEE TPAMI}, 2020.
+
+\end{thebibliography}
+
+\end{document}

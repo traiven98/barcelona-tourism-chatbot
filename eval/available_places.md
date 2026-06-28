@@ -1,0 +1,517 @@
+# Что реально есть в базе POI (491 место)
+
+Выбирай gold-места для eval **ТОЛЬКО из этого списка** — копируй имя точь-в-точь.
+Рестораны (5784) тут не помещаются — для них используй `python3 eval/find_places.py СЛОВО`.
+
+
+## ДОСТОПРИМЕЧАТЕЛЬНОСТИ (see) — 86 шт.
+
+- Ancient synagogue  _(Ciutat Vella)_
+- Aquàrium de Barcelona  _(Ciutat Vella)_
+- Archaeology Museum of Catalonia  _(Sants-Montjuïc)_
+- Balmes Museum  _(Vic (центр/общее))_
+- Barcelona Bus Turístic  _(центр/общее)_
+- Barcelona City Tour  _(центр/общее)_
+- Barcelona Museum of Contemporary Art  _(Ciutat Vella)_
+- Barcelona Pavilion  _(Sants-Montjuïc)_
+- Basilica of Santa Maria del Mar  _(Ciutat Vella)_
+- Botanical Garden  _(Sants-Montjuïc)_
+- Caixafòrum  _(Sants-Montjuïc)_
+- Camp Nou  _(Inland Suburbs)_
+- Carrer Montcada  _(Ciutat Vella)_
+- Carrer Petritxol  _(Ciutat Vella)_
+- Casa Amatller  _(Eixample)_
+- Casa Batlló  _(Eixample)_
+- Casa Lleó-Morera  _(Eixample)_
+- Casa Vicens  _(Gràcia)_
+- Catalan Ethnographical Museum  _(Sants-Montjuïc)_
+- Cathedral  _(Vic (центр/общее))_
+- Cathedral of Santa Eulàlia  _(Ciutat Vella)_
+- Centre Convencions internacional  _(Sant Martí)_
+- Centre d'Art Santa Mònica  _(Ciutat Vella)_
+- Centre de Cultura Contemporània de Barcelona  _(Ciutat Vella)_
+- DHub Disseny Hub Barcelona  _(Sant Martí)_
+- El Poble Espanyol  _(Sants-Montjuïc)_
+- Fundació Antoni Tàpies  _(Eixample)_
+- Fundació Joan Miró  _(Sants-Montjuïc)_
+- Futbol Club Barcelona Museum  _(Inland Suburbs)_
+- Gaudi House Museum  _(Gràcia)_
+- Hash Marijuana & Hemp Museum Barcelona  _(Ciutat Vella)_
+- Hipostila Room and Grand Plaza  _(Gràcia)_
+- Hospital de la Santa Creu  _(Ciutat Vella)_
+- Hospital de la Santa Creu i Sant Pau  _(Inland Suburbs)_
+- Hotel Majestic  _(Eixample)_
+- La Pedrera  _(Eixample)_
+- La Rambla  _(Ciutat Vella)_
+- Leather Art Museum  _(Vic (центр/общее))_
+- MEV Museum of Medieval Art  _(Vic (центр/общее))_
+- MMACA - Museu de Matemàtiques de Catalunya  _(Inland Suburbs)_
+- Main Square  _(Vic (центр/общее))_
+- Maritime Museum  _(Ciutat Vella)_
+- Mercat del Born  _(Ciutat Vella)_
+- Miramar gardens  _(Sants-Montjuïc)_
+- Monestir de Pedralbes  _(Inland Suburbs)_
+- Museu d'Història de la Ciutat de Barcelona  _(Ciutat Vella)_
+- Museu de Ciències Naturals de Barcelona  _(Sant Martí)_
+- Museu de l'Eròtica de Barcelona  _(Ciutat Vella)_
+- Museum of Sant Antoni M. Claret  _(Vic (центр/общее))_
+- Museum of the History of Catalonia  _(Ciutat Vella)_
+- National Art Museum of Catalonia  _(Sants-Montjuïc)_
+- Olympic Port  _(Sant Martí)_
+- Olympic Stadium  _(Sants-Montjuïc)_
+- Olympic and Sports Museum Joan Antoni Samaranch  _(Sants-Montjuïc)_
+- Palau Güell  _(Ciutat Vella)_
+- Palau de la Música Catalana  _(Ciutat Vella)_
+- Parc Diagonal Mar  _(Sant Martí)_
+- Parc Zoològic de Barcelona  _(Ciutat Vella)_
+- Parc de Poblenou  _(Sant Martí)_
+- Parc de la Ciutadella  _(Ciutat Vella)_
+- Parc de les Glories  _(Sant Martí)_
+- Parc del Clot  _(Sant Martí)_
+- Park Güell  _(Gràcia)_
+- Park Güell, the main entrance  _(Gràcia)_
+- Passeig del Born  _(Ciutat Vella)_
+- Pavellons de la Finca Güell  _(Inland Suburbs)_
+- Picasso Museum  _(Ciutat Vella)_
+- Plaça Reial  _(Ciutat Vella)_
+- Plaça Sant Felip Neri  _(Ciutat Vella)_
+- Plaça Sant Jaume  _(Ciutat Vella)_
+- Plaça d'Espanya  _(Sants-Montjuïc)_
+- Plaça de Catalunya  _(Eixample)_
+- Plaça del Pi  _(Ciutat Vella)_
+- Plaça del Rei  _(Ciutat Vella)_
+- Poblenou Cemetery  _(Sant Martí)_
+- Port Vell  _(Ciutat Vella)_
+- Roman Temple  _(Vic (центр/общее))_
+- Sagrada Família  _(Eixample)_
+- Sant Pau del Camp  _(Ciutat Vella)_
+- The Montjuïc Castle  _(Sants-Montjuïc)_
+- Tibidabo Mountain amusement park  _(центр/общее)_
+- Torre Glòries  _(Sant Martí)_
+- Torre d'aigües de Macosa  _(Sant Martí)_
+- Turo de les tres creus  _(Gràcia)_
+- Universitat  _(Eixample)_
+- Vila Olimpica  _(Sant Martí)_
+
+## АКТИВНОСТИ / ТУРЫ (do) — 51 шт.
+
+- Aircat.cat  _(Vic (центр/общее))_
+- Artoba Tours  _(центр/общее)_
+- Balotour  _(Vic (центр/общее))_
+- Barcelona Jazz Festival  _(центр/общее)_
+- Barcelona Segway Day  _(центр/общее)_
+- Barceloneta Beach  _(Ciutat Vella)_
+- Bogatell  _(Sant Martí)_
+- Bosque Multicines  _(Gràcia)_
+- Centre Artesà Tradicionarius  _(Gràcia)_
+- Check out a Flamenco show at Los Torantos  _(Ciutat Vella)_
+- Cines Verdi  _(Gràcia)_
+- Cook&Taste  _(Ciutat Vella)_
+- Corpus  _(центр/общее)_
+- CosmoCaixa  _(Inland Suburbs)_
+- El Portal de l'Àngel  _(Ciutat Vella)_
+- Enjoy your Sangria at La Plaça Reial  _(Ciutat Vella)_
+- Festes de Gràcia  _(центр/общее)_
+- Festes de Sants  _(центр/общее)_
+- Festes de la Mercè  _(центр/общее)_
+- Fira de Barcelona  _(центр/общее)_
+- Fira de Santa Llúcia  _(центр/общее)_
+- Funicular de Vallvidrera  _(Inland Suburbs)_
+- Funicular del Tibidabo  _(Inland Suburbs)_
+- Go to Teatre del Liceu  _(Ciutat Vella)_
+- Jazz Si  _(Ciutat Vella)_
+- La Rambla  _(Ciutat Vella)_
+- Llevant  _(Sant Martí)_
+- Mar Bella  _(Sant Martí)_
+- Monegros Desert Festival  _(центр/общее)_
+- Nova Icària  _(Sant Martí)_
+- Nova Mar Bella  _(Sant Martí)_
+- Palau de la Musica Catalana  _(Ciutat Vella)_
+- Parc del Laberint d'Horta  _(Inland Suburbs)_
+- Pedralbes Royal Palace  _(Inland Suburbs)_
+- Piscina Municipal de Montjuïc  _(Sants-Montjuïc)_
+- Revetlla de Sant Joan  _(центр/общее)_
+- Ronda Verde  _(Inland Suburbs)_
+- Sant Jordi  _(центр/общее)_
+- Sip on a coffee in Plaça dels Àngels  _(Ciutat Vella)_
+- Sit on Rambla de Mar  _(Ciutat Vella)_
+- Spanish Civil War tours  _(центр/общее)_
+- Street Escape  _(Eixample)_
+- Sónar  _(центр/общее)_
+- Teatre Lliure  _(Gràcia)_
+- The Clubhouse Laietana  _(Ciutat Vella)_
+- The Comedy Clubhouse  _(Ciutat Vella)_
+- Tibidabo  _(Inland Suburbs)_
+- Tramvia Blau  _(Inland Suburbs)_
+- Walk around el Born  _(Ciutat Vella)_
+- Wander the Barri Gotic  _(Ciutat Vella)_
+- center BTT Plain of Vic  _(Vic (центр/общее))_
+
+## МАГАЗИНЫ / РЫНКИ (buy) — 45 шт.
+
+- Amateur  _(Ciutat Vella)_
+- Art Montfalcon  _(Ciutat Vella)_
+- Atelier Madre - Manuel Dreesmann  _(Ciutat Vella)_
+- Barcelona Escuela Mediterráneo  _(Ciutat Vella)_
+- Bike House Tomas Domingo  _(Eixample)_
+- Boo  _(Gràcia)_
+- Cacao Sampaka  _(Eixample)_
+- Camper  _(Ciutat Vella)_
+- Cansaladeria i Formatgeria Josep's  _(Ciutat Vella)_
+- Centro Commercial Diagonal Mar  _(Sant Martí)_
+- Comite  _(Ciutat Vella)_
+- Custo Barcelona  _(Ciutat Vella)_
+- Custo Barcelona  _(Inland Suburbs)_
+- Desigual  _(Eixample)_
+- El Corte Ingles  _(Ciutat Vella)_
+- El Corte Ingles  _(Eixample)_
+- El Corte Inglés  _(центр/общее)_
+- Fnac  _(Ciutat Vella)_
+- GreenLifeStyle  _(Gràcia)_
+- Happy Pills  _(Ciutat Vella)_
+- Hibernian  _(Gràcia)_
+- Intersport  _(Gràcia)_
+- Juan-Jo Gallery  _(Ciutat Vella)_
+- L'illa  _(Inland Suburbs)_
+- La Boqueria  _(центр/общее)_
+- La Boqueria Market  _(Ciutat Vella)_
+- La Concepcio  _(Eixample)_
+- La Gauche Divine  _(Ciutat Vella)_
+- Les Glòries  _(Sant Martí)_
+- Lluch Sabates  _(Ciutat Vella)_
+- Maremagnum  _(Ciutat Vella)_
+- Mercat de Lesseps  _(Gràcia)_
+- Mercat de la Libertat  _(Gràcia)_
+- Mercat de l’Abaceria  _(Gràcia)_
+- Miriam Ponsa  _(Ciutat Vella)_
+- My Beautiful Parking  _(Ciutat Vella)_
+- Nice Things  _(Eixample)_
+- Nike Store  _(Eixample)_
+- Nus  _(Gràcia)_
+- Pinc Store  _(Gràcia)_
+- Planeta Te  _(Gràcia)_
+- Probike  _(Eixample)_
+- The Most Sustainable Souvenir Shop in the World  _(Ciutat Vella)_
+- Verema i collita  _(Gràcia)_
+- graciadorada  _(Gràcia)_
+
+## БАРЫ / НОЧНАЯ ЖИЗНЬ (drink) — 35 шт.
+
+- Abirradero  _(Sants-Montjuïc)_
+- Arena Xperience  _(Eixample)_
+- BIERCaB  _(Eixample)_
+- Black Lab Brewhouse & Kitchen  _(Ciutat Vella)_
+- Bobby Gin S.L.  _(Gràcia)_
+- Bodevici  _(Gràcia)_
+- Bracafe  _(Eixample)_
+- Cafè Milans  _(Ciutat Vella)_
+- Café del Sol  _(Gràcia)_
+- Catwalk  _(Ciutat Vella)_
+- Celler Cal Marino  _(Sants-Montjuïc)_
+- Club Sauvage  _(Ciutat Vella)_
+- Comerç 24  _(Ciutat Vella)_
+- Danzantoria  _(Ciutat Vella)_
+- El Dorado  _(Gràcia)_
+- Escriba  _(Ciutat Vella)_
+- Fàbrica Moritz Barcelona  _(Eixample)_
+- Gran Bodega Saltó  _(Sants-Montjuïc)_
+- Irish Pub My Bar  _(Ciutat Vella)_
+- Irish Pub Temple Bar  _(Ciutat Vella)_
+- L'Antic Teatre  _(Ciutat Vella)_
+- La Cervesera Artesana  _(Gràcia)_
+- La Fianna  _(Ciutat Vella)_
+- Le Kashbar  _(Ciutat Vella)_
+- Maresme Brewery Taproom  _(Eixample)_
+- Maumau  _(Sants-Montjuïc)_
+- Opium  _(Ciutat Vella)_
+- Ottimo Gelats  _(Gràcia)_
+- Razzmatazz  _(Sant Martí)_
+- RiBborn  _(Ciutat Vella)_
+- Sala Apolo  _(Sants-Montjuïc)_
+- Shoko  _(Ciutat Vella)_
+- Travel Bar  _(Ciutat Vella)_
+- vegan Cat Bar  _(Ciutat Vella)_
+- Ølgod Brewpub  _(Ciutat Vella)_
+
+## РЕСТОРАНЫ из Wikivoyage (eat) — 115 шт.
+
+- 7 Portes  _(Ciutat Vella)_
+- Agua  _(Ciutat Vella)_
+- Aitor Restaurant  _(Eixample)_
+- Al Passatore  _(Ciutat Vella)_
+- Alba Granados  _(Eixample)_
+- Alkimia  _(Gràcia)_
+- Ardèvol  _(Eixample)_
+- BOCCATTI  _(Vic (центр/общее))_
+- Balordi  _(центр/общее)_
+- Bar Bitácora  _(Ciutat Vella)_
+- Bar Chato  _(Gràcia)_
+- Bar Pinotxo  _(Ciutat Vella)_
+- Bar Restaurant Lepant  _(Eixample)_
+- Barcelona Eat Local Food Tours  _(центр/общее)_
+- Bestial  _(Ciutat Vella)_
+- Betawi  _(Ciutat Vella)_
+- Biblio-teca  _(Vic (центр/общее))_
+- BioCenter  _(Ciutat Vella)_
+- Bo de B  _(Ciutat Vella)_
+- Botafumeiro  _(Gràcia)_
+- Brasseria I Llesqueria Juanma  _(Eixample)_
+- CA LA TERESONA  _(Vic (центр/общее))_
+- CAN MAGI  _(Vic (центр/общее))_
+- Cachitos Diagonal  _(Inland Suburbs)_
+- Cafe de L'Opera  _(Ciutat Vella)_
+- Café Silenus  _(Ciutat Vella)_
+- Cal Pep  _(Ciutat Vella)_
+- Can Culleretes  _(Ciutat Vella)_
+- Can Punyetes  _(Inland Suburbs)_
+- Can Xurrades  _(Gràcia)_
+- Casino de Vic  _(Vic (центр/общее))_
+- Cinc Sentits  _(Eixample)_
+- Comer y no Bombas  _(центр/общее)_
+- Conesa Entrepans  _(Ciutat Vella)_
+- D.O. vins i platillos  _(Gràcia)_
+- DIVICNUS  _(Vic (центр/общее))_
+- Delicias  _(Gràcia)_
+- EL BÀCUL  _(Vic (центр/общее))_
+- EL JARDINET  _(Vic (центр/общее))_
+- EL PETIT RACO  _(Vic (центр/общее))_
+- EL TAST  _(Vic (центр/общее))_
+- EL XIC  _(Vic (центр/общее))_
+- El Glop  _(центр/общее)_
+- El Glop  _(Eixample)_
+- El Mirador  _(Gràcia)_
+- El Sortidor  _(Sants-Montjuïc)_
+- El Ùltimo Agave  _(Eixample)_
+- Els Quatre Gats  _(Ciutat Vella)_
+- Elx Restaurant  _(Ciutat Vella)_
+- Flash-Flash  _(Inland Suburbs)_
+- Frankfurt's Casa Valles  _(Gràcia)_
+- Fres Co  _(Ciutat Vella)_
+- GARBI  _(Vic (центр/общее))_
+- GARBI BISTROT  _(Vic (центр/общее))_
+- Gasterea  _(Gràcia)_
+- Guelly sandwichpark  _(Gràcia)_
+- Hisop  _(Inland Suburbs)_
+- IDONI (rest. club tennis Vic)  _(Vic (центр/общее))_
+- INSOLIT  _(Vic (центр/общее))_
+- Karakala  _(Gràcia)_
+- Kibuka  _(Gràcia)_
+- Koska Taverna  _(Sants-Montjuïc)_
+- L'ANTIGA FONDA  _(Vic (центр/общее))_
+- L'ATLANTIDA  _(Vic (центр/общее))_
+- L'INDIA  _(Vic (центр/общее))_
+- LA COMPETENCIA  _(Vic (центр/общее))_
+- La Bombeta  _(Ciutat Vella)_
+- La Caravana  _(Gràcia)_
+- La Dolca Herminia  _(Ciutat Vella)_
+- La Esquinica  _(Inland Suburbs)_
+- La Flauta  _(Eixample)_
+- La Porteria  _(Inland Suburbs)_
+- La Riera  _(Inland Suburbs)_
+- La Rosa del Desierto  _(Gràcia)_
+- La Taberna del Cura  _(Gràcia)_
+- La tasqueta de Blai  _(Sants-Montjuïc)_
+- Le P'ty Mon  _(Eixample)_
+- Los Caracoles  _(Ciutat Vella)_
+- MALLOLES  _(Vic (центр/общее))_
+- Maoz Vegetarian  _(Ciutat Vella)_
+- Mercado de La Boqueria  _(Ciutat Vella)_
+- Mirablau  _(Inland Suburbs)_
+- Moo  _(Eixample)_
+- My Way Lounge Restaurant  _(Ciutat Vella)_
+- NOMAD  _(Vic (центр/общее))_
+- NOU PAMPLONA  _(Vic (центр/общее))_
+- OPERA BARROCA  _(Vic (центр/общее))_
+- Olé Mallorca  _(Eixample)_
+- Pizzeria La Gavina  _(Gràcia)_
+- Pizzeria Micaela  _(Gràcia)_
+- Quimet & Quimet  _(Sants-Montjuïc)_
+- Restaurant Gaig  _(Eixample)_
+- Restaurant La Salut  _(Gràcia)_
+- Restaurant Macrobiòtic Zen  _(Eixample)_
+- Restaurante Italiano Rossini  _(Ciutat Vella)_
+- Restaurante La Boqueria  _(Ciutat Vella)_
+- SEMINARI VIC  _(Vic (центр/общее))_
+- Shunka  _(Ciutat Vella)_
+- Sol i Lluna  _(Gràcia)_
+- Somodo  _(Gràcia)_
+- TONI PETIT  _(Vic (центр/общее))_
+- Taberna Blai Tonight  _(Sants-Montjuïc)_
+- Taverna El Glop  _(Gràcia)_
+- The Clubhouse Laietana & Nikki's  _(Ciutat Vella)_
+- Travellers Nest Bar  _(Ciutat Vella)_
+- Tropicalissima  _(Eixample)_
+- VIA  _(Vic (центр/общее))_
+- VIKISSIM  _(Vic (центр/общее))_
+- VUIT 8 CINC  _(Vic (центр/общее))_
+- Veg World - India  _(Gràcia)_
+- Vegan Food Heaven  _(Sant Martí)_
+- Vegan Mount  _(Eixample)_
+- Vegetalia Gòtic  _(Ciutat Vella)_
+- Vinitus  _(Eixample)_
+- ZEFIR  _(Vic (центр/общее))_
+
+## ИНФО / КАРТЫ / ТРАНСПОРТ (listing) — 41 шт.
+
+- Aerobús  _(центр/общее El Prat Airport)_
+- Aeroport T2  _(центр/общее El Prat Airport)_
+- Airport information T1  _(центр/общее El Prat Airport)_
+- Artiticket Barcelona  _(центр/общее)_
+- Barcelona Card  _(центр/общее)_
+- Barcelona City Pass  _(центр/общее)_
+- Barcelona Escuela Mediterráneo  _(центр/общее)_
+- Cable car  _(центр/общее)_
+- Don Quijote  _(центр/общее)_
+- ESADE Business School  _(центр/общее)_
+- Enforex  _(центр/общее)_
+- FreeDa Language Space  _(центр/общее)_
+- Hola Barcelona cards  _(центр/общее)_
+- Hospital Clinic I Provincial De Barcelona  _(центр/общее)_
+- Left luggage  _(центр/общее El Prat Airport)_
+- Left luggage T1  _(центр/общее El Prat Airport)_
+- Left luggage T2  _(центр/общее El Prat Airport)_
+- Line #46  _(центр/общее El Prat Airport)_
+- Line A1  _(центр/общее El Prat Airport)_
+- Line A2  _(центр/общее El Prat Airport)_
+- Line L77  _(центр/общее El Prat Airport)_
+- Line PR1  _(центр/общее El Prat Airport)_
+- Linguaschools Barcelona  _(центр/общее)_
+- L’Ovella Negra (The Black Sheep)  _(Sant Martí)_
+- Nitbús lines N16, N17  _(центр/общее El Prat Airport)_
+- Olé Languages Barcelona  _(центр/общее)_
+- Parking  _(центр/общее El Prat Airport)_
+- Pompeu Fabra University  _(центр/общее)_
+- Single ticket  _(центр/общее)_
+- Speakeasy BCN  _(центр/общее)_
+- Tax-free shopping refund  _(центр/общее El Prat Airport)_
+- Tourist information T1  _(центр/общее El Prat Airport)_
+- Tourist office at Aeroport del Prat  _(центр/общее)_
+- Tourist office at Estació de Sants  _(центр/общее)_
+- Tourist office at Plaça de Catalunya  _(центр/общее)_
+- Tourist office at Plaça de Sant Jaume  _(центр/общее)_
+- Universitat Autònoma de Barcelona  _(центр/общее)_
+- Universitat Ramon Llull  _(центр/общее)_
+- University of Barcelona  _(центр/общее)_
+- Versión Original Barcelona  _(центр/общее)_
+- WiFi  _(центр/общее El Prat Airport)_
+
+## ОТЕЛИ (sleep) — 118 шт.
+
+- 987 Barcelona Hotel  _(Eixample)_
+- AC Hotel Barcelona Forum by Marriott  _(Sant Martí)_
+- AC Hotel Irla  _(Inland Suburbs)_
+- AC Hotel Sants by Marriott  _(Sants-Montjuïc)_
+- AC Hotel Victoria Suites  _(Inland Suburbs)_
+- Abba Sants  _(Sants-Montjuïc)_
+- Air Rooms Barcelona  _(центр/общее El Prat Airport)_
+- Alberguinn - Sants Youth Hostel  _(Sants-Montjuïc)_
+- Alexandra Barcelona A DoubleTree by Hilton  _(Eixample)_
+- Ayre Hotel Gran Vía  _(Sants-Montjuïc)_
+- B-Hotel  _(Eixample)_
+- Barcelo Atenea Mar  _(Sant Martí)_
+- Barcelona City North  _(Inland Suburbs)_
+- Barcelona Princess  _(Sant Martí)_
+- Barceló Sants  _(Sants-Montjuïc)_
+- Best Western Alfa Aeropuerto  _(Sants-Montjuïc)_
+- Best Western Premier Hotel Regina  _(Eixample)_
+- Catalonia Albeniz  _(Sant Martí)_
+- Catalonia Atenas  _(Sant Martí)_
+- Catalonia Barcelona Plaza  _(Sants-Montjuïc)_
+- Catalonia Sagrada Familia  _(Sant Martí)_
+- Chic & Basic Tallers  _(Ciutat Vella)_
+- Citadines Ramblas Barcelona  _(Ciutat Vella)_
+- Confortel Barcelona  _(Sant Martí)_
+- El Palace Hotel  _(Eixample)_
+- El Palauet  _(Gràcia)_
+- Expo Hotel Barcelona  _(Eixample)_
+- Expo Hotel Barcelona  _(Sants-Montjuïc)_
+- Fira Palace  _(Sants-Montjuïc)_
+- Four Points by Sheraton Barcelona Diagonal  _(Sant Martí)_
+- Gothic Point Hostel  _(Ciutat Vella)_
+- Gran Hotel La Florida  _(Inland Suburbs)_
+- Granados 83  _(Eixample)_
+- Grand Hotel Central  _(Ciutat Vella)_
+- H10 Marina Barcelona  _(Sant Martí)_
+- HCC Covadonga  _(Inland Suburbs)_
+- Hesperia del Mar  _(Sant Martí)_
+- Hilton Diagonal Mar Barcelona  _(Sant Martí)_
+- Holiday Inn Express Barcelona City 22@  _(Sant Martí)_
+- Hostal Central  _(Eixample)_
+- Hostal Centric Barcelona  _(Eixample)_
+- Hostal Quartier Gothic (Barcelona)  _(Ciutat Vella)_
+- Hostal Que tal Barcelona  _(Eixample)_
+- Hostal Residencia Australia  _(Eixample)_
+- Hostel Barcelona Sant Jordi Alberg  _(Eixample)_
+- Hostel Kabul  _(Ciutat Vella)_
+- Hostel New York  _(Ciutat Vella)_
+- Hotel & Spa Villa Olimpic  _(Sant Martí)_
+- Hotel Azul Barcelona  _(Sants-Montjuïc)_
+- Hotel Barcelona Catedral  _(Ciutat Vella)_
+- Hotel Best Aranea  _(Eixample)_
+- Hotel BestPrice Diagonal  _(Sant Martí)_
+- Hotel California  _(Ciutat Vella)_
+- Hotel Casa Fuster  _(Gràcia)_
+- Hotel Condado  _(Inland Suburbs)_
+- Hotel Coronado  _(Sants-Montjuïc)_
+- Hotel Cuatro Naciones  _(Ciutat Vella)_
+- Hotel Front Maritim  _(Sant Martí)_
+- Hotel Gran Torre Catalunya  _(Sants-Montjuïc)_
+- Hotel Gran Via  _(Eixample)_
+- Hotel Granvia  _(Eixample)_
+- Hotel Grums Barcelona  _(Sants-Montjuïc)_
+- Hotel Indigo Barcelona - Plaza Catalunya  _(Eixample)_
+- Hotel Lleó  _(Ciutat Vella)_
+- Hotel Majestic  _(Eixample)_
+- Hotel Medium City 4*  _(Sants-Montjuïc)_
+- Hotel Medium Monegal  _(Ciutat Vella)_
+- Hotel Medium Prisma 2*  _(Sants-Montjuïc)_
+- Hotel Miramar Barcelona  _(Sants-Montjuïc)_
+- Hotel Nuevo Triunfo  _(Sants-Montjuïc)_
+- Hotel Omm  _(Eixample)_
+- Hotel SB Diagonal Zero  _(Sant Martí)_
+- Hotel SB Icaria Barcelona  _(Sant Martí)_
+- Hotel Seminari de Vic  _(Vic (центр/общее))_
+- Hotel Silken Concordia  _(Sants-Montjuïc)_
+- Hotel Sofia Barcelona  _(Inland Suburbs)_
+- Hotel Soho Barcelona  _(Eixample)_
+- Hotel Villa Emilia  _(Eixample)_
+- Hotel del Comte  _(Eixample)_
+- Jardinets Guest House  _(Eixample)_
+- Margot House  _(Eixample)_
+- Melia Barcelona Sky  _(Sant Martí)_
+- Mercure Alberta Barcelona  _(Inland Suburbs)_
+- NH Belagua  _(Inland Suburbs)_
+- NH Calderón  _(Eixample)_
+- NH Constanza  _(Inland Suburbs)_
+- NH Diagonal Center  _(Sant Martí)_
+- NH Master  _(Eixample)_
+- NH Podium  _(Eixample)_
+- Novotel Barcelona City  _(Sant Martí)_
+- Parador de Turisme de Vic-Sau  _(Vic (центр/общее))_
+- Paral·lel  _(Sants-Montjuïc)_
+- Pensi&oacute;n Norma  _(Gràcia)_
+- Pension Alamar  _(Ciutat Vella)_
+- Pension Barcelona City Ramblas  _(Ciutat Vella)_
+- Pere Tarrés Youth Hostel  _(Eixample)_
+- Pestana Arena Barcelona  _(Sants-Montjuïc)_
+- Pullman Barcelona Skipper  _(Ciutat Vella)_
+- Renaissance Barcelona  _(Eixample)_
+- Residencia Australia  _(Ciutat Vella)_
+- Safestay Passeig de Gracia  _(Eixample)_
+- Sant Jordi Hostel Gracia  _(Gràcia)_
+- Silken Diagonal Barcelona  _(Sant Martí)_
+- St Christopher's Barcelona  _(Eixample)_
+- Terra by Ona Hotels  _(Sants-Montjuïc)_
+- The Welcome INN  _(Ciutat Vella)_
+- Travelodge Barcelona Poblenou  _(Sant Martí)_
+- Tryp Barcelona Apolo Hotel  _(Sants-Montjuïc)_
+- Tryp Barcelona Condal Mar  _(Sant Martí)_
+- Twentytú Hostel  _(Sant Martí)_
+- Urbany Hostel Barcelona  _(Eixample)_
+- Urbany Hostel Barcelona  _(Sant Martí)_
+- Vincci Bit  _(Sant Martí)_
+- Vincci Maritimo  _(Sant Martí)_
+- W Barcelona  _(Ciutat Vella)_
+- hotel Best Auto Hogar Barcelona  _(Sants-Montjuïc)_
+- ibis Barcelona Plaza Glories 22@  _(Sant Martí)_
+- ibis Styles Barcelona Centre  _(Eixample)_

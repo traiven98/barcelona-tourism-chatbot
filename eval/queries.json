@@ -1,0 +1,191 @@
+[
+  {
+    "id": "q01",
+    "query": "Architecture and Gaudí buildings, 1 day",
+    "language": "en",
+    "category": "architecture",
+    "gold_attractions": ["Sagrada Família", "Park Güell", "Casa Batlló", "La Pedrera", "Casa Vicens", "Palau Güell"],
+    "gold_restaurants": [],
+    "notes": "Pure attraction query. Six iconic Gaudí buildings present in our database."
+  },
+  {
+    "id": "q02",
+    "query": "Family with kids, beach day in Barceloneta",
+    "language": "en",
+    "category": "family,beach",
+    "gold_attractions": ["Barceloneta Beach", "Mar Bella", "Nova Mar Bella", "Funicular del Tibidabo", "Tibidabo"],
+    "gold_restaurants": [],
+    "notes": "Family + beach. Beaches in our DB are stored as type=do. Tibidabo included as a family amusement-park alternative."
+  },
+  {
+    "id": "q03",
+    "query": "Шоппинг и рынки Барселоны",
+    "language": "ru",
+    "category": "shopping,markets",
+    "gold_attractions": ["La Boqueria", "La Boqueria Market", "Mercat de l’Abaceria", "Mercat de la Libertat", "El Corte Ingles"],
+    "gold_restaurants": [],
+    "notes": "Cross-lingual shopping query (RU). Tests whether the dense model matches 'рынки' to 'market/mercat'."
+  },
+  {
+    "id": "q04",
+    "query": "Italian pizza place near city center",
+    "language": "en",
+    "category": "food,restaurants",
+    "gold_attractions": [],
+    "gold_restaurants": ["Pizzamia", "Very Italian Pizza", "Pizzeria San Marino", "Pizza a Punt", "Alain Pizza"],
+    "notes": "Restaurant-only query. Highly-rated Italian/pizza places. BM25 is expected to be hurt by the noise words 'place/city/center'."
+  },
+  {
+    "id": "q05",
+    "query": "Архитектура Гауди на один день",
+    "language": "ru",
+    "category": "architecture",
+    "gold_attractions": ["Sagrada Família", "Park Güell", "Casa Batlló", "La Pedrera", "Palau Güell", "Casa Vicens"],
+    "gold_restaurants": [],
+    "notes": "Cross-lingual variant of q01. BM25 should fail (Russian tokens cannot match English documents); dense should match q01."
+  },
+  {
+    "id": "q06",
+    "query": "It's my first time in Barcelona — where should I go?",
+    "language": "en",
+    "category": "first-timer,landmarks",
+    "gold_attractions": ["Sagrada Família", "Park Güell", "Casa Batlló", "La Rambla", "La Pedrera", "Camp Nou"],
+    "gold_restaurants": [],
+    "notes": "First-timer query. Gold = the most iconic must-see landmarks present in the DB. A deliberately vague query — useful to show that abstract phrasing latches onto the 'Barcelona' token."
+  },
+  {
+    "id": "q07",
+    "query": "What are the top must-see landmarks for tourists in Barcelona?",
+    "language": "en",
+    "category": "tourism,landmarks,architecture",
+    "gold_attractions": ["Sagrada Família", "Casa Batlló", "Park Güell", "La Boqueria Market", "La Pedrera", "Palau de la Musica Catalana"],
+    "gold_restaurants": [],
+    "notes": "Classic top-landmarks query. (Fixed: 'Basílica de la Sagrada Familia' → 'Sagrada Família', 'Mercat de la Boqueria' → 'La Boqueria Market', 'Palace of Catalan Music' → 'Palau de la Musica Catalana', 'La Pedrera - Casa Milà' → 'La Pedrera'; dropped 'Gothic Quarter'. Query reworded to differ from q06.)"
+  },
+  {
+    "id": "q08",
+    "query": "Where can FC Barcelona fans go in Barcelona?",
+    "language": "en",
+    "category": "football,nightlife,restaurants",
+    "gold_attractions": ["Camp Nou", "Futbol Club Barcelona Museum"],
+    "gold_restaurants": ["La Taverna de Barcelona", "The George Payne", "Belushi's"],
+    "notes": "Football query combining Barça landmarks and sports bars. (Fixed: 'Spotify Camp Nou' → 'Camp Nou', 'Belushi's Barcelona' → 'Belushi's'; dropped 'Font de Canaletes' — not in DB.)"
+  },
+  {
+    "id": "q09",
+    "query": "We've been to Barcelona a few times — looking for off-the-beaten-path spots",
+    "language": "en",
+    "category": "hidden-gems,history,architecture",
+    "gold_attractions": ["Sant Pau del Camp", "Museum of the History of Catalonia", "Torre Glòries", "Caixafòrum", "Basilica of Santa Maria del Mar"],
+    "gold_restaurants": [],
+    "notes": "Repeat-visitor query. (Fixed: 'Monastery of Sant Pau del Camp' → 'Sant Pau del Camp', 'Mirador Torre Glòries' → 'Torre Glòries', 'CaixaForum Barcelona' → 'Caixafòrum', 'Santa Maria del Mar' → 'Basilica of Santa Maria del Mar'; dropped 'El pont de Mühlberg', 'Terrassa de la Catedral' — not in DB.)"
+  },
+  {
+    "id": "q10",
+    "query": "Best quiet beaches in Barcelona without crowds",
+    "language": "en",
+    "category": "beach,relax",
+    "gold_attractions": ["Mar Bella", "Nova Mar Bella", "Nova Icària", "Llevant"],
+    "gold_restaurants": [],
+    "notes": "Quieter beaches away from Barceloneta. (Fixed: 'Platja de la Mar Bella' → 'Mar Bella'; dropped 'Platja de Llevant'→kept as 'Llevant', 'Platja del Fòrum', 'Ocata Beach', 'Cala Morisca' — not in DB.)"
+  },
+  {
+    "id": "q11",
+    "query": "Where can I see a flamenco show or live music in Barcelona?",
+    "language": "en",
+    "category": "culture,music,nightlife",
+    "gold_attractions": ["Check out a Flamenco show at Los Torantos", "Sala Apolo", "Razzmatazz", "Opium"],
+    "gold_restaurants": [],
+    "notes": "REPURPOSED from a 'nude beaches' query (the DB cannot distinguish naturist beaches — coverage gap). Rewritten to flamenco/live-music venues, which the DB does cover."
+  },
+  {
+    "id": "q12",
+    "query": "Planning a 3-day bachelor party in Barcelona — beer, pubs, clubs",
+    "language": "en",
+    "category": "nightlife,party,restaurants",
+    "gold_attractions": ["Razzmatazz", "Opium", "Shoko"],
+    "gold_restaurants": ["The George Payne", "Belushi's", "Dow Jones"],
+    "notes": "Nightlife query — clubs + bars. (Fixed: 'Opium Barcelona' → 'Opium', 'Belushi's Barcelona' → 'Belushi's', 'Dow Jones Bar' → 'Dow Jones'; dropped 'Pacha Barcelona', 'Gothic Quarter', 'Port Olímpic' — not in DB.)"
+  },
+  {
+    "id": "q13",
+    "query": "Best museums in Barcelona for kids, with good food nearby",
+    "language": "en",
+    "category": "family,museums,food",
+    "gold_attractions": ["CosmoCaixa", "Aquàrium de Barcelona", "El Poble Espanyol", "Museu de Ciències Naturals de Barcelona"],
+    "gold_restaurants": ["El Nacional", "La Paradeta"],
+    "notes": "Family museums + dining. (Fixed: 'Barcelona Aquarium' → 'Aquàrium de Barcelona', 'Poble Espanyol' → 'El Poble Espanyol', 'Museum of Natural Sciences' → 'Museu de Ciències Naturals de Barcelona'; dropped 'Chocolate Museum', 'Bistro Sagrada' — not in DB.)"
+  },
+  {
+    "id": "q14",
+    "query": "Where can I buy fresh food and local products at markets in Barcelona?",
+    "language": "en",
+    "category": "shopping,markets,food",
+    "gold_attractions": ["La Boqueria Market", "Mercat de la Libertat", "Mercat de l’Abaceria", "Mercat del Born", "Maremagnum"],
+    "gold_restaurants": [],
+    "notes": "REPURPOSED from a vintage/thrift query (the DB has no second-hand stores — coverage gap). Rewritten to food markets, which the DB covers well."
+  },
+  {
+    "id": "q15",
+    "query": "Looking for traditional Spanish food in Barcelona, medium budget",
+    "language": "en",
+    "category": "food,restaurants,budget",
+    "gold_attractions": [],
+    "gold_restaurants": ["Bodega Vasconia", "Can Mano", "Jai-Ca", "La Paradeta"],
+    "notes": "Traditional Spanish/Catalan, mid-budget. (Fixed: 'Restaurante Can Maño' → 'Can Mano', 'Bar Jai-Ca' → 'Jai-Ca'; dropped 'BODEGA OLIVA', 'Bistro Sagrada' — not in DB.)"
+  },
+  {
+    "id": "q16",
+    "query": "Shopping in Barcelona for clothes, cosmetics, accessories — mid-range brands",
+    "language": "en",
+    "category": "shopping,fashion",
+    "gold_attractions": ["Les Glòries", "Parc Diagonal Mar", "Centro Commercial Diagonal Mar", "L'illa", "Maremagnum"],
+    "gold_restaurants": [],
+    "notes": "Mid-range malls. (Fixed: 'Westfield Glòries' → 'Les Glòries', 'Diagonal Mar' → 'Centro Commercial Diagonal Mar', 'L'illa Diagonal' → 'L'illa'; dropped 'Arenas de Barcelona', 'Zara' — not in DB.)"
+  },
+  {
+    "id": "q17",
+    "query": "Itinerary for someone who's already seen all the main attractions in Barcelona",
+    "language": "en",
+    "category": "hidden-gems,history",
+    "gold_attractions": ["Maritime Museum", "Museu d'Història de la Ciutat de Barcelona", "Sant Pau del Camp", "Plaça Sant Felip Neri"],
+    "gold_restaurants": [],
+    "notes": "Repeat-visitor alternative sights. (Fixed: 'Maritime Museum of Barcelona' → 'Maritime Museum'; dropped 'La Model Prison', 'Frederic Marès Museum', 'Basilica of Saints Just and Pastor' — not in DB.)"
+  },
+  {
+    "id": "q18",
+    "query": "What are the best sunset viewpoints in Barcelona that tourists usually miss?",
+    "language": "en",
+    "category": "views,hidden-gems",
+    "gold_attractions": ["Torre Glòries", "Turo de les tres creus", "The Montjuïc Castle", "Tibidabo"],
+    "gold_restaurants": [],
+    "notes": "Viewpoints. (Fixed: 'Mirador Torre Glòries' → 'Torre Glòries'; dropped 'El pont de Mühlberg', 'Bunkers del Carmel', 'Terrassa de la Catedral' — not in DB.)"
+  },
+  {
+    "id": "q19",
+    "query": "Where should architecture lovers go in Barcelona besides Sagrada Familia?",
+    "language": "en",
+    "category": "architecture,history",
+    "gold_attractions": ["Casa Batlló", "La Pedrera", "Palau de la Musica Catalana", "Basilica of Santa Maria del Mar", "Caixafòrum"],
+    "gold_restaurants": [],
+    "notes": "Architecture beyond Gaudí basics. (Fixed: 'La Pedrera - Casa Milà' → 'La Pedrera', 'Palace of Catalan Music' → 'Palau de la Musica Catalana', 'Santa Maria del Mar' → 'Basilica of Santa Maria del Mar', 'CaixaForum Barcelona' → 'Caixafòrum'.)"
+  },
+  {
+    "id": "q20",
+    "query": "Where to find local tapas bars and traditional food spots in Barcelona?",
+    "language": "en",
+    "category": "food,local,restaurants",
+    "gold_attractions": [],
+    "gold_restaurants": ["Jai-Ca", "Bodega Vasconia", "Can Mano", "La Paradeta"],
+    "notes": "REPURPOSED from a 'local neighborhoods' query (neighborhoods like Gràcia/El Raval are not standalone POI in the DB — coverage gap). Rewritten to local tapas/traditional restaurants, which the DB covers."
+  },
+  {
+    "id": "q21",
+    "query": "Best rainy day activities in Barcelona",
+    "language": "en",
+    "category": "museums,family,indoor",
+    "gold_attractions": ["CosmoCaixa", "Aquàrium de Barcelona", "Maritime Museum", "Palau de la Musica Catalana", "Picasso Museum"],
+    "gold_restaurants": [],
+    "notes": "Indoor activities. (Fixed: 'Barcelona Aquarium' → 'Aquàrium de Barcelona', 'Palace of Catalan Music' → 'Palau de la Musica Catalana', 'Maritime Museum of Barcelona' → 'Maritime Museum'; dropped 'Frederic Marès Museum' — not in DB.)"
+  }
+]
